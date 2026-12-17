@@ -9,19 +9,23 @@
 https://yindbdhwethdb.github.io/tsao/ （repo：https://github.com/yindbdhwethdb/tsao，
 fork 自 https://github.com/sujmao/tsao）。
 
+**本字典 repo：https://github.com/yindbdhwethdb/seal-tsao-dict**
+（原始碼、更新紀錄與 Releases 下載均在此；字典內 README 詞條亦載明此址。）
+
 ![左篆右草成對展示範例](sample-pair.png)
 
 ## 下載與使用
 
-至本 repo 的 **Releases** 下載 `seal_tsao_dict_261217_v1.0.zip`，解壓後：
+至本 repo 的 **Releases** 下載 `seal_tsao_dict_261218_v1.1.zip`，解壓後：
 
 1. 將 `seal_tsao_dict.mdx` 與同名 `seal_tsao_dict.mdd` 放在同一資料夾。
 2. 在支援 MDict/MDX/MDD 的字典程式中匯入 MDX；MDD 是配套離線字體與樣式資源，
    請與 MDX 一起保留。
 3. 直接輸入一個漢字查找。也可搜尋「README」、「使用說明」或「使用说明」回到介紹頁。
 
-每字左篆右草以 100px 顯示（窄螢幕自動縮小），並附 Unicode 碼位、倉頡五代碼
-（如有）與兩字型收錄狀態。
+每字**篆在左半、草在右半，精確各占詞條寬度 50%**、字形置中、同高對齊，
+永不上下堆疊；字形大小隨詞條寬度流體縮放（約 56–120px），並附 Unicode 碼位、
+倉頡五代碼（如有）與兩字型收錄狀態。支援深色模式。
 
 ## 字體
 
@@ -73,3 +77,29 @@ fork 自 https://github.com/sujmao/tsao）。
 - https://pptland.com/font/info/545
 - https://www.maoken.com/freefonts/10811.html
 - https://font.jz52.com/freefont/994.html
+
+## 更新紀錄
+
+- **v1.0（2026-12-17）** —— 首版：在 mikhailcai_tsao_dict v0.3 基礎上加入
+  崇羲篆體，左篆右草成對，聯集 19,234 字，附覆蓋統計。
+- **v1.1（2026-12-18）** —— 現代化詞條版面（Modern Web Guidance）：
+  篆／草精確各占左右 50%（CSS grid 雙等欄，舊 MDict 引擎以 flex 等分
+  兜底）、字形置中同高、永不換行堆疊；容器查詢流體字級
+  （`clamp()` + `cqi`，舊引擎退回固定字級）；深色模式
+  （`color-scheme`／`light-dark()`，附媒體查詢兜底）；
+  `font-display: swap`、`font-size-adjust: from-font`；
+  README 載明本 repo 位址。
+
+## 使用的 Google skill：Modern Web Guidance
+
+本站與本字典 2026-12-18 的現代化升級使用 Chrome for Developers 的
+**Modern Web Guidance** agent skill（Google／Chrome 官方）：
+
+- 文件：https://developer.chrome.com/docs/modern-web-guidance
+- 原始碼：https://github.com/GoogleChrome/modern-web-guidance
+- 用法：`npx -y modern-web-guidance@latest search "<use case>"` 搜尋指南，
+  `npx -y modern-web-guidance@latest retrieve "<guide-id>"` 取得指南全文；
+  執行時以 `DISABLE_TELEMETRY=1` 關閉遙測，skill 版本 `2026_12_03-43a3eefc`。
+- 本字典檢索並落實的指南：`css-layout`、`responsive-design`、`card`、
+  `typography`、`dark-mode`、`visually-stable-font-fallbacks`。
+  MDict 引擎相容性優先：現代 CSS 均附舊引擎兜底宣告。

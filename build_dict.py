@@ -26,8 +26,8 @@ import zipfile
 
 from fontTools.ttLib import TTFont
 
-VERSION = "v1.0"
-DATE_TAG = "261217"          # 2026-12-17
+VERSION = "v1.1"
+DATE_TAG = "261218"          # 2026-12-18
 NAME = "seal_tsao_dict"
 TITLE = f"{NAME} {VERSION}"
 DESCRIPTION = (f"{NAME} {VERSION}｜單字查閱篆書（崇羲篆體，左）與草書（mikhailcai，右）"
@@ -99,6 +99,9 @@ def main():
 https://yindbdhwethdb.github.io/tsao/ （repo：https://github.com/yindbdhwethdb/tsao，
 fork 自 https://github.com/sujmao/tsao）。
 
+**本字典 repo：https://github.com/yindbdhwethdb/seal-tsao-dict**
+（原始碼、更新紀錄與 Releases 下載均在此；字典內 README 詞條亦載明此址。）
+
 ![左篆右草成對展示範例](sample-pair.png)
 
 ## 下載與使用
@@ -110,8 +113,9 @@ fork 自 https://github.com/sujmao/tsao）。
    請與 MDX 一起保留。
 3. 直接輸入一個漢字查找。也可搜尋「README」、「使用說明」或「使用说明」回到介紹頁。
 
-每字左篆右草以 100px 顯示（窄螢幕自動縮小），並附 Unicode 碼位、倉頡五代碼
-（如有）與兩字型收錄狀態。
+每字**篆在左半、草在右半，精確各占詞條寬度 50%**、字形置中、同高對齊，
+永不上下堆疊；字形大小隨詞條寬度流體縮放（約 56–120px），並附 Unicode 碼位、
+倉頡五代碼（如有）與兩字型收錄狀態。支援深色模式。
 
 ## 字體
 
@@ -163,6 +167,32 @@ fork 自 https://github.com/sujmao/tsao）。
 - https://pptland.com/font/info/545
 - https://www.maoken.com/freefonts/10811.html
 - https://font.jz52.com/freefont/994.html
+
+## 更新紀錄
+
+- **v1.0（2026-12-17）** —— 首版：在 mikhailcai_tsao_dict v0.3 基礎上加入
+  崇羲篆體，左篆右草成對，聯集 19,234 字，附覆蓋統計。
+- **v1.1（2026-12-18）** —— 現代化詞條版面（Modern Web Guidance）：
+  篆／草精確各占左右 50%（CSS grid 雙等欄，舊 MDict 引擎以 flex 等分
+  兜底）、字形置中同高、永不換行堆疊；容器查詢流體字級
+  （`clamp()` + `cqi`，舊引擎退回固定字級）；深色模式
+  （`color-scheme`／`light-dark()`，附媒體查詢兜底）；
+  `font-display: swap`、`font-size-adjust: from-font`；
+  README 載明本 repo 位址。
+
+## 使用的 Google skill：Modern Web Guidance
+
+本站與本字典 2026-12-18 的現代化升級使用 Chrome for Developers 的
+**Modern Web Guidance** agent skill（Google／Chrome 官方）：
+
+- 文件：https://developer.chrome.com/docs/modern-web-guidance
+- 原始碼：https://github.com/GoogleChrome/modern-web-guidance
+- 用法：`npx -y modern-web-guidance@latest search "<use case>"` 搜尋指南，
+  `npx -y modern-web-guidance@latest retrieve "<guide-id>"` 取得指南全文；
+  執行時以 `DISABLE_TELEMETRY=1` 關閉遙測，skill 版本 `2026_12_03-43a3eefc`。
+- 本字典檢索並落實的指南：`css-layout`、`responsive-design`、`card`、
+  `typography`、`dark-mode`、`visually-stable-font-fallbacks`。
+  MDict 引擎相容性優先：現代 CSS 均附舊引擎兜底宣告。
 """
 
     readme_txt = f"""{NAME} {VERSION}｜README / 使用說明
@@ -171,7 +201,8 @@ fork 自 https://github.com/sujmao/tsao）。
 用途
 輸入或查找一個漢字，左篆右草成對預覽字形：左為崇羲篆體，右為 mikhailcai 草書。
 字集為兩字型漢字聯集 {u_n:,} 字；某字型未收該字時該側顯示「— 未收」，不以系統字型冒充。
-字形以 100px 顯示（窄螢幕自動縮小），並附 Unicode 碼位、倉頡五代碼（如有）與收錄狀態。
+篆在左半、草在右半，精確各占詞條寬度 50%、置中同高、永不堆疊；字形隨寬度流體縮放，附 Unicode 碼位、倉頡五代碼（如有）與收錄狀態。支援深色模式。
+本字典 repo：https://github.com/yindbdhwethdb/seal-tsao-dict
 
 使用方法
 1. 將「{NAME}.mdx」與同名「{NAME}.mdd」放在同一資料夾。
@@ -189,6 +220,8 @@ fork 自 https://github.com/sujmao/tsao）。
 兩者皆收 {len(both):,} 字；僅篆體收 {len(seal_only):,} 字；僅草書收 {len(tsao_only):,} 字。
 本字典在 mikhailcai_tsao_dict v0.3（草書單字型）基礎上加入崇羲篆體，與配套網站同一來源：
 https://yindbdhwethdb.github.io/tsao/
+本字典 repo（原始碼／更新紀錄／Releases）：https://github.com/yindbdhwethdb/seal-tsao-dict
+v1.1（2026-12-18）現代化：篆草精確左右各半、容器查詢流體字級、深色模式；使用 Google／Chrome Modern Web Guidance skill（https://developer.chrome.com/docs/modern-web-guidance）。
 
 覆蓋統計（漢字）
 - 篆·崇羲篆體：收錄 {s_n:,} 字；可對應倉頡五代碼 {s_cj:,}，無碼 {s_no}；碼表覆蓋率 {pct(s_rate)}（碼表單字 {len(cj):,}）
@@ -257,6 +290,14 @@ https://yindbdhwethdb.github.io/tsao/
         "<table><thead><tr><th>項目</th><th>篆 · 崇羲篆體</th><th>草 · 草書</th>"
         f"<th>聯集</th></tr></thead><tbody>{table_rows()}</tbody></table>"
         f"<p>倉頡五代碼表單字總數 {len(cj):,}。</p>"
+        "<h2>本字典 repo 與更新</h2>"
+        "<p>本字典 repo（原始碼、更新紀錄、Releases 下載）："
+        '<a href="https://github.com/yindbdhwethdb/seal-tsao-dict">'
+        "github.com/yindbdhwethdb/seal-tsao-dict</a>。"
+        "v1.1（2026-12-18）現代化詞條版面：篆／草精確各占左右 50%、"
+        "置中同高、永不堆疊，容器查詢流體字級，深色模式；"
+        "使用 Google／Chrome Modern Web Guidance skill"
+        "（developer.chrome.com/docs/modern-web-guidance）。</p>"
         "<h2>配套檔案</h2>"
         f"<ul><li><strong>{NAME}.mdx</strong>：{u_n:,} 個漢字詞條及本 README 詞條。</li>"
         f"<li><strong>{NAME}.mdd</strong>：離線字體 <code>chongxi_seal.otf</code>"
@@ -268,16 +309,24 @@ https://yindbdhwethdb.github.io/tsao/
     # ---------- 詞條 ----------
     def entry_html(ch):
         if ch in seal:
-            seal_fig = (f'<figure><div class="glyph seal">{esc(ch)}</div>'
+            seal_fig = (f'<figure class="side side-seal" role="img" '
+                        f'aria-label="左：篆體字形 {esc(ch)}">'
+                        f'<div class="glyph seal" aria-hidden="true">{esc(ch)}</div>'
                         "<figcaption>篆 · 崇羲篆體</figcaption></figure>")
         else:
-            seal_fig = ('<figure><div class="glyph miss">—</div>'
+            seal_fig = ('<figure class="side side-seal" role="img" '
+                        'aria-label="左：篆體未收">'
+                        '<div class="glyph miss" aria-hidden="true">—</div>'
                         "<figcaption>篆 · 未收</figcaption></figure>")
         if ch in tsao:
-            tsao_fig = (f'<figure><div class="glyph tsao">{esc(ch)}</div>'
+            tsao_fig = (f'<figure class="side side-tsao" role="img" '
+                        f'aria-label="右：草書字形 {esc(ch)}">'
+                        f'<div class="glyph tsao" aria-hidden="true">{esc(ch)}</div>'
                         "<figcaption>草 · 草書</figcaption></figure>")
         else:
-            tsao_fig = ('<figure><div class="glyph miss">—</div>'
+            tsao_fig = ('<figure class="side side-tsao" role="img" '
+                        'aria-label="右：草書未收">'
+                        '<div class="glyph miss" aria-hidden="true">—</div>'
                         "<figcaption>草 · 未收</figcaption></figure>")
         code = cj.get(ch)
         meta = f"Unicode：U+{ord(ch):04X}"
@@ -343,36 +392,107 @@ https://yindbdhwethdb.github.io/tsao/
         print(f"{p}: {os.path.getsize(p):,} bytes")
 
 
-CSS = """@font-face {
+CSS = """/* seal_tsao_dict v1.1 — modernised with Google/Chrome Modern Web Guidance
+   (css-layout, responsive-design, card, typography, dark-mode,
+   visually-stable-font-fallbacks). Every modern declaration is preceded by
+   a fallback older MDict engines understand. */
+@font-face {
   font-family: "ChongXiSeal";
   src: url("/chongxi_seal.otf") format("opentype");
   font-style: normal;
   font-weight: normal;
+  font-display: swap;
 }
 @font-face {
   font-family: "CaoshuStudy";
   src: url("/caoshu.ttf") format("truetype");
   font-style: normal;
   font-weight: normal;
+  font-display: swap;
 }
-body { font-family: sans-serif; color: #222; line-height: 1.6; }
-.pair { display: flex; flex-wrap: wrap; gap: 0.5em 1.2em; align-items: flex-start; }
-.pair figure { margin: 0; text-align: center; }
-.glyph { font-size: 100px; line-height: 1.25; margin: 0.15em 0 0.1em; min-width: 1.1em; }
+:root {
+  color-scheme: light dark;
+  --ink: #222;
+  --ink: light-dark(oklch(24% .02 75), oklch(92% .015 88));
+  --muted: #666;
+  --muted: light-dark(oklch(52% .03 80), oklch(72% .025 84));
+  --miss: #bbb;
+  --miss: light-dark(oklch(80% .03 88), oklch(42% .02 84));
+  --line: #ddd;
+  --line: light-dark(oklch(90% .025 88), oklch(34% .02 82));
+  --accent: #b23a2e;
+  --accent: light-dark(oklch(50% .16 30), oklch(72% .14 32));
+  --th-bg: #f3f3f3;
+  --th-bg: light-dark(oklch(96% .01 90), oklch(28% .014 80));
+}
+body {
+  font-family: "Songti TC", "Noto Serif CJK TC", "PMingLiU", Georgia, serif;
+  color: #222;
+  color: var(--ink);
+  line-height: 1.6;
+}
+/* Exact left/right: seal occupies the left half, cursive the right half,
+   always — two equal tracks, never wrapping or stacking. */
+.entry { max-width: 560px; container-type: inline-size; }
+.pair {
+  display: flex;              /* fallback for older MDict engines */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+.pair figure.side {
+  flex: 1 1 50%;              /* fallback equal halves */
+  min-width: 0;
+  margin: 0;
+  padding: 0.2em 0.1em 0.4em;
+  text-align: center;
+  box-sizing: border-box;
+}
+.pair figure.side-tsao { border-left: 1px solid #ddd; border-left: 1px solid var(--line); }
+.glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.3em;
+  font-size: 100px;
+  font-size: clamp(56px, 32cqi, 120px);
+  line-height: 1.3;
+  font-size-adjust: from-font;
+}
 .glyph.seal { font-family: "ChongXiSeal", serif; }
 .glyph.tsao { font-family: "CaoshuStudy", serif; }
-.glyph.miss { color: #bbb; }
-.pair figcaption { color: #666; font-size: 0.92em; }
-.meta { color: #666; font-size: 0.92em; }
+.glyph.miss { color: #bbb; color: var(--miss); font-size: 64px;
+  font-size: clamp(40px, 20cqi, 72px); }
+.pair figcaption { color: #666; color: var(--muted); font-size: 0.92em; }
+.meta { color: #666; color: var(--muted); font-size: 0.92em; text-wrap: pretty; }
+a { color: #b23a2e; color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .readme { max-width: 48em; }
-.readme h1 { line-height: 1.25; }
+.readme h1 { line-height: 1.25; text-wrap: balance; }
 .readme h2 { margin-top: 1.3em; font-size: 1.12em; }
+.readme p, .readme li { text-wrap: pretty; }
 .readme table { border-collapse: collapse; width: 100%; font-size: 0.94em; }
-.readme th, .readme td { border: 1px solid #bbb; padding: 0.35em 0.45em; text-align: left; }
-.readme th { background: #f3f3f3; }
+.readme th, .readme td {
+  border: 1px solid #bbb; border: 1px solid var(--line);
+  padding: 0.35em 0.45em; text-align: left;
+}
+.readme th { background: #f3f3f3; background: var(--th-bg); }
 .lead { font-size: 1.08em; }
+@media (prefers-color-scheme: dark) {
+  body { color: #eee; color: var(--ink); }
+  .pair figcaption, .meta { color: #aaa; color: var(--muted); }
+  .glyph.miss { color: #555; color: var(--miss); }
+  .readme th { background: #333; background: var(--th-bg); }
+  .readme th, .readme td { border-color: #555; border-color: var(--line); }
+  .pair figure.side-tsao { border-left-color: #444; border-left-color: var(--line); }
+}
+@media (forced-colors: active) {
+  .pair figure.side-tsao { border-left-color: CanvasText; }
+  .glyph.miss, .pair figcaption, .meta { color: CanvasText; }
+}
 @media (max-width: 480px) {
-  .glyph { font-size: 72px; }
+  .glyph { font-size: 72px; font-size: clamp(48px, 32cqi, 88px); }
+  .glyph.miss { font-size: 48px; font-size: clamp(32px, 20cqi, 56px); }
 }
 """
 
