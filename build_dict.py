@@ -26,7 +26,7 @@ import zipfile
 
 from fontTools.ttLib import TTFont
 
-VERSION = "v1.1"
+VERSION = "v1.2"
 DATE_TAG = "261218"          # 2026-12-18
 NAME = "seal_tsao_dict"
 TITLE = f"{NAME} {VERSION}"
@@ -172,6 +172,17 @@ fork 自 https://github.com/sujmao/tsao）。
 
 - **v1.0（2026-12-17）** —— 首版：在 mikhailcai_tsao_dict v0.3 基礎上加入
   崇羲篆體，左篆右草成對，聯集 19,234 字，附覆蓋統計。
+- **v1.2（2026-12-18）** —— **GoldenDict 專門優化**：經典版 GoldenDict
+  （https://github.com/goldendict/goldendict，Qt WebKit 引擎）不支援
+  grid／容器查詢／clamp／light-dark，v1.1 在其中幾乎看不出變化。
+  v1.2 詞條改為**表格＋行內樣式**（篆左半、草右半精確各 50%，任何引擎
+  都成立），左右半底色區分（篆米色／草淡綠）＋卡片邊框；`@font-face`
+  改相對路徑並加 `local()` 本機字型名（崇羲篆體／草書），配合
+  GoldenDict 的 `bres://` 資源改寫；關鍵顏色改純 hex，現代增強
+  （流體字級、深色）以 `@supports`／媒體查詢疊加，不影響舊引擎。
+  GoldenDict 使用：以新版 `.mdx`＋`.mdd` **同時**取代舊檔後，
+  在 GoldenDict 重新掃描字典（Edit → Dictionaries → Rescan），
+  否則可能沿用舊索引看不出變化。
 - **v1.1（2026-12-18）** —— 現代化詞條版面（Modern Web Guidance）：
   篆／草精確各占左右 50%（CSS grid 雙等欄，舊 MDict 引擎以 flex 等分
   兜底）、字形置中同高、永不換行堆疊；容器查詢流體字級
@@ -222,6 +233,7 @@ fork 自 https://github.com/sujmao/tsao）。
 https://yindbdhwethdb.github.io/tsao/
 本字典 repo（原始碼／更新紀錄／Releases）：https://github.com/yindbdhwethdb/seal-tsao-dict
 v1.1（2026-12-18）現代化：篆草精確左右各半、容器查詢流體字級、深色模式；使用 Google／Chrome Modern Web Guidance skill（https://developer.chrome.com/docs/modern-web-guidance）。
+v1.2（2026-12-18）GoldenDict 優化：表格＋行內樣式精確左右各半（經典版 Qt WebKit 亦成立）、相對路徑字型、左右底色區分。GoldenDict 使用請同時取代 .mdx 與 .mdd 並重新掃描字典。
 
 覆蓋統計（漢字）
 - 篆·崇羲篆體：收錄 {s_n:,} 字；可對應倉頡五代碼 {s_cj:,}，無碼 {s_no}；碼表覆蓋率 {pct(s_rate)}（碼表單字 {len(cj):,}）
@@ -297,7 +309,10 @@ v1.1（2026-12-18）現代化：篆草精確左右各半、容器查詢流體字
         "v1.1（2026-12-18）現代化詞條版面：篆／草精確各占左右 50%、"
         "置中同高、永不堆疊，容器查詢流體字級，深色模式；"
         "使用 Google／Chrome Modern Web Guidance skill"
-        "（developer.chrome.com/docs/modern-web-guidance）。</p>"
+        "（developer.chrome.com/docs/modern-web-guidance）。"
+        "v1.2（2026-12-18）GoldenDict 優化：表格＋行內樣式，"
+        "經典版 GoldenDict（Qt WebKit）亦精確左右各半；"
+        "請同時取代 .mdx 與 .mdd 並在 GoldenDict 重新掃描字典。</p>"
         "<h2>配套檔案</h2>"
         f"<ul><li><strong>{NAME}.mdx</strong>：{u_n:,} 個漢字詞條及本 README 詞條。</li>"
         f"<li><strong>{NAME}.mdd</strong>：離線字體 <code>chongxi_seal.otf</code>"
@@ -308,34 +323,48 @@ v1.1（2026-12-18）現代化：篆草精確左右各半、容器查詢流體字
 
     # ---------- 詞條 ----------
     def entry_html(ch):
-        if ch in seal:
-            seal_fig = (f'<figure class="side side-seal" role="img" '
-                        f'aria-label="左：篆體字形 {esc(ch)}">'
-                        f'<div class="glyph seal" aria-hidden="true">{esc(ch)}</div>'
-                        "<figcaption>篆 · 崇羲篆體</figcaption></figure>")
-        else:
-            seal_fig = ('<figure class="side side-seal" role="img" '
-                        'aria-label="左：篆體未收">'
-                        '<div class="glyph miss" aria-hidden="true">—</div>'
-                        "<figcaption>篆 · 未收</figcaption></figure>")
-        if ch in tsao:
-            tsao_fig = (f'<figure class="side side-tsao" role="img" '
-                        f'aria-label="右：草書字形 {esc(ch)}">'
-                        f'<div class="glyph tsao" aria-hidden="true">{esc(ch)}</div>'
-                        "<figcaption>草 · 草書</figcaption></figure>")
-        else:
-            tsao_fig = ('<figure class="side side-tsao" role="img" '
-                        'aria-label="右：草書未收">'
-                        '<div class="glyph miss" aria-hidden="true">—</div>'
-                        "<figcaption>草 · 未收</figcaption></figure>")
+        # Table + inline styles: exact 50/50 halves in every engine,
+        # including classic GoldenDict (Qt WebKit: no grid/container
+        # queries/clamp/light-dark). style.css layers modern enhancements.
+        def side(kind, present, caption, label, bg, extra=""):
+            if present:
+                glyph = (f'<div class="glyph {kind}" aria-hidden="true" '
+                         f'style="font-family:\'{font_name[kind]}\',serif;'
+                         'font-size:100px;line-height:1.3;text-align:center;">'
+                         f"{esc(ch)}</div>")
+            else:
+                glyph = ('<div class="glyph miss" aria-hidden="true" '
+                         'style="font-size:64px;line-height:1.3;'
+                         'text-align:center;color:#bbbbbb;">—</div>')
+            return (f'<td class="side side-{kind}" width="50%" align="center" '
+                    f'valign="middle" role="img" aria-label="{label}" '
+                    f'style="width:50%;text-align:center;vertical-align:middle;'
+                    f'padding:10px 4px 8px;background:{bg};{extra}">'
+                    f"{glyph}"
+                    '<div class="cap" style="color:#666666;font-size:14px;'
+                    f'text-align:center;">{caption}</div></td>')
+
+        font_name = {"seal": "ChongXiSeal", "tsao": "CaoshuStudy"}
+        seal_td = side("seal", ch in seal,
+                       "篆 · 崇羲篆體" if ch in seal else "篆 · 未收",
+                       f"左：篆體字形 {esc(ch)}" if ch in seal else "左：篆體未收",
+                       "#fdf6ec")
+        tsao_td = side("tsao", ch in tsao,
+                       "草 · 草書" if ch in tsao else "草 · 未收",
+                       f"右：草書字形 {esc(ch)}" if ch in tsao else "右：草書未收",
+                       "#f2f7f2", "border-left:1px solid #dddddd;")
         code = cj.get(ch)
         meta = f"Unicode：U+{ord(ch):04X}"
         meta += f"　｜　倉頡：{code}" if code else "　｜　倉頡：無碼（補遺）"
         meta += (f"　｜　篆{'✓' if ch in seal else '未收'}"
                  f" · 草{'✓' if ch in tsao else '未收'}　｜　查字：{esc(ch)}")
         return ('<link rel="stylesheet" type="text/css" href="/style.css">'
-                f'<div class="entry"><div class="pair">{seal_fig}{tsao_fig}</div>'
-                f'<p class="meta">{meta}</p>'
+                '<div class="entry" style="max-width:560px;">'
+                '<table class="pair" width="100%" cellpadding="0" cellspacing="0" '
+                'style="width:100%;max-width:560px;border-collapse:collapse;'
+                'table-layout:fixed;border:1px solid #dddddd;">'
+                f"<tr>{seal_td}{tsao_td}</tr></table>"
+                f'<p class="meta" style="color:#666666;font-size:14px;">{meta}</p>'
                 '<p><a href="entry://README">README／使用說明</a></p></div>')
 
     entries_path = os.path.join(out, f"{NAME}.mdx.txt")
@@ -392,107 +421,87 @@ v1.1（2026-12-18）現代化：篆草精確左右各半、容器查詢流體字
         print(f"{p}: {os.path.getsize(p):,} bytes")
 
 
-CSS = """/* seal_tsao_dict v1.1 — modernised with Google/Chrome Modern Web Guidance
-   (css-layout, responsive-design, card, typography, dark-mode,
-   visually-stable-font-fallbacks). Every modern declaration is preceded by
-   a fallback older MDict engines understand. */
+CSS = """/* seal_tsao_dict v1.2
+   Modernised with Google/Chrome Modern Web Guidance, then optimised for
+   classic GoldenDict (github.com/goldendict/goldendict, Qt WebKit):
+   entries carry table layout + inline styles, so exact left/right halves
+   hold even where grid/container-queries/clamp/light-dark are ignored.
+   This stylesheet only layers enhancements on top. */
 @font-face {
   font-family: "ChongXiSeal";
-  src: url("/chongxi_seal.otf") format("opentype");
+  src: local("崇羲篆體"), local("Chong Xi Small Seal"),
+       url("chongxi_seal.otf") format("opentype");
   font-style: normal;
   font-weight: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "CaoshuStudy";
-  src: url("/caoshu.ttf") format("truetype");
+  src: local("草書"), local("CaoshuStudy"),
+       url("caoshu.ttf") format("truetype");
   font-style: normal;
   font-weight: normal;
   font-display: swap;
 }
-:root {
-  color-scheme: light dark;
-  --ink: #222;
-  --ink: light-dark(oklch(24% .02 75), oklch(92% .015 88));
-  --muted: #666;
-  --muted: light-dark(oklch(52% .03 80), oklch(72% .025 84));
-  --miss: #bbb;
-  --miss: light-dark(oklch(80% .03 88), oklch(42% .02 84));
-  --line: #ddd;
-  --line: light-dark(oklch(90% .025 88), oklch(34% .02 82));
-  --accent: #b23a2e;
-  --accent: light-dark(oklch(50% .16 30), oklch(72% .14 32));
-  --th-bg: #f3f3f3;
-  --th-bg: light-dark(oklch(96% .01 90), oklch(28% .014 80));
-}
 body {
   font-family: "Songti TC", "Noto Serif CJK TC", "PMingLiU", Georgia, serif;
-  color: #222;
-  color: var(--ink);
+  color: #222222;
   line-height: 1.6;
 }
-/* Exact left/right: seal occupies the left half, cursive the right half,
-   always — two equal tracks, never wrapping or stacking. */
-.entry { max-width: 560px; container-type: inline-size; }
-.pair {
-  display: flex;              /* fallback for older MDict engines */
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: 100%;
-}
-.pair figure.side {
-  flex: 1 1 50%;              /* fallback equal halves */
-  min-width: 0;
-  margin: 0;
-  padding: 0.2em 0.1em 0.4em;
-  text-align: center;
-  box-sizing: border-box;
-}
-.pair figure.side-tsao { border-left: 1px solid #ddd; border-left: 1px solid var(--line); }
-.glyph {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 1.3em;
-  font-size: 100px;
-  font-size: clamp(56px, 32cqi, 120px);
-  line-height: 1.3;
-  font-size-adjust: from-font;
-}
+.entry { max-width: 560px; }
+table.pair { width: 100%; border-collapse: collapse; table-layout: fixed; }
+td.side { width: 50%; text-align: center; vertical-align: middle; }
+.glyph { text-align: center; line-height: 1.3; }
 .glyph.seal { font-family: "ChongXiSeal", serif; }
 .glyph.tsao { font-family: "CaoshuStudy", serif; }
-.glyph.miss { color: #bbb; color: var(--miss); font-size: 64px;
-  font-size: clamp(40px, 20cqi, 72px); }
-.pair figcaption { color: #666; color: var(--muted); font-size: 0.92em; }
-.meta { color: #666; color: var(--muted); font-size: 0.92em; text-wrap: pretty; }
-a { color: #b23a2e; color: var(--accent); }
-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.glyph.miss { color: #bbbbbb; }
+.cap { color: #666666; font-size: 14px; text-align: center; }
+.meta { color: #666666; font-size: 14px; }
+a { color: #b23a2e; }
 .readme { max-width: 48em; }
-.readme h1 { line-height: 1.25; text-wrap: balance; }
+.readme h1 { line-height: 1.25; }
 .readme h2 { margin-top: 1.3em; font-size: 1.12em; }
-.readme p, .readme li { text-wrap: pretty; }
 .readme table { border-collapse: collapse; width: 100%; font-size: 0.94em; }
-.readme th, .readme td {
-  border: 1px solid #bbb; border: 1px solid var(--line);
-  padding: 0.35em 0.45em; text-align: left;
-}
-.readme th { background: #f3f3f3; background: var(--th-bg); }
+.readme th, .readme td { border: 1px solid #bbbbbb; padding: 0.35em 0.45em; text-align: left; }
+.readme th { background: #f3f3f3; }
 .lead { font-size: 1.08em; }
+/* --- modern enhancements (ignored harmlessly by older engines) --- */
+@supports (color: light-dark(#000, #fff)) {
+  :root { color-scheme: light dark; }
+  body { color: light-dark(oklch(24% .02 75), oklch(92% .015 88)); }
+  .cap, .meta { color: light-dark(oklch(52% .03 80), oklch(72% .025 84)) !important; }
+  a { color: light-dark(oklch(50% .16 30), oklch(72% .14 32)); }
+}
+@supports (font-size: 1cqi) {
+  .entry { container-type: inline-size; }
+  .glyph { font-size: clamp(56px, 32cqi, 120px) !important;
+           font-size-adjust: from-font; }
+  .glyph.miss { font-size: clamp(40px, 20cqi, 72px) !important; }
+  .meta { text-wrap: pretty; }
+  .readme h1 { text-wrap: balance; }
+  .readme p, .readme li { text-wrap: pretty; }
+}
+a:focus-visible { outline: 2px solid #b23a2e; outline-offset: 2px; }
 @media (prefers-color-scheme: dark) {
-  body { color: #eee; color: var(--ink); }
-  .pair figcaption, .meta { color: #aaa; color: var(--muted); }
-  .glyph.miss { color: #555; color: var(--miss); }
-  .readme th { background: #333; background: var(--th-bg); }
-  .readme th, .readme td { border-color: #555; border-color: var(--line); }
-  .pair figure.side-tsao { border-left-color: #444; border-left-color: var(--line); }
+  body { color: #eeeeee; }
+  td.side-seal { background: #2b2519 !important; }
+  td.side-tsao { background: #1d2a1e !important; border-left-color: #444444 !important; }
+  table.pair { border-color: #444444 !important; }
+  .cap, .meta { color: #aaaaaa !important; }
+  .glyph.miss { color: #555555 !important; }
+  .readme th { background: #333333; }
+  .readme th, .readme td { border-color: #555555; }
 }
 @media (forced-colors: active) {
-  .pair figure.side-tsao { border-left-color: CanvasText; }
-  .glyph.miss, .pair figcaption, .meta { color: CanvasText; }
+  td.side-seal, td.side-tsao { background: Canvas !important; }
+  td.side-tsao { border-left-color: CanvasText !important; }
+  .glyph.miss, .cap, .meta { color: CanvasText !important; }
 }
 @media (max-width: 480px) {
-  .glyph { font-size: 72px; font-size: clamp(48px, 32cqi, 88px); }
-  .glyph.miss { font-size: 48px; font-size: clamp(32px, 20cqi, 56px); }
+  .glyph { font-size: 72px !important;
+           font-size: clamp(48px, 32cqi, 88px) !important; }
+  .glyph.miss { font-size: 48px !important;
+                font-size: clamp(32px, 20cqi, 56px) !important; }
 }
 """
 

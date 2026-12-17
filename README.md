@@ -16,7 +16,7 @@ fork 自 https://github.com/sujmao/tsao）。
 
 ## 下載與使用
 
-至本 repo 的 **Releases** 下載 `seal_tsao_dict_261218_v1.1.zip`，解壓後：
+至本 repo 的 **Releases** 下載 `seal_tsao_dict_261218_v1.2.zip`，解壓後：
 
 1. 將 `seal_tsao_dict.mdx` 與同名 `seal_tsao_dict.mdd` 放在同一資料夾。
 2. 在支援 MDict/MDX/MDD 的字典程式中匯入 MDX；MDD 是配套離線字體與樣式資源，
@@ -82,6 +82,17 @@ fork 自 https://github.com/sujmao/tsao）。
 
 - **v1.0（2026-12-17）** —— 首版：在 mikhailcai_tsao_dict v0.3 基礎上加入
   崇羲篆體，左篆右草成對，聯集 19,234 字，附覆蓋統計。
+- **v1.2（2026-12-18）** —— **GoldenDict 專門優化**：經典版 GoldenDict
+  （https://github.com/goldendict/goldendict，Qt WebKit 引擎）不支援
+  grid／容器查詢／clamp／light-dark，v1.1 在其中幾乎看不出變化。
+  v1.2 詞條改為**表格＋行內樣式**（篆左半、草右半精確各 50%，任何引擎
+  都成立），左右半底色區分（篆米色／草淡綠）＋卡片邊框；`@font-face`
+  改相對路徑並加 `local()` 本機字型名（崇羲篆體／草書），配合
+  GoldenDict 的 `bres://` 資源改寫；關鍵顏色改純 hex，現代增強
+  （流體字級、深色）以 `@supports`／媒體查詢疊加，不影響舊引擎。
+  GoldenDict 使用：以新版 `.mdx`＋`.mdd` **同時**取代舊檔後，
+  在 GoldenDict 重新掃描字典（Edit → Dictionaries → Rescan），
+  否則可能沿用舊索引看不出變化。
 - **v1.1（2026-12-18）** —— 現代化詞條版面（Modern Web Guidance）：
   篆／草精確各占左右 50%（CSS grid 雙等欄，舊 MDict 引擎以 flex 等分
   兜底）、字形置中同高、永不換行堆疊；容器查詢流體字級
