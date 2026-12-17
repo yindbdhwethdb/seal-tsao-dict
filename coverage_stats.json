@@ -1,0 +1,71 @@
+{
+  "tw_common": {
+    "seal": {
+      "label": "臺灣常用字(甲表)",
+      "total": 4808,
+      "covered": 4808,
+      "rate": 1.0,
+      "missing": 0
+    },
+    "tsao": {
+      "label": "臺灣常用字(甲表)",
+      "total": 4808,
+      "covered": 4798,
+      "rate": 0.9979201331114809,
+      "missing": 10
+    },
+    "union": {
+      "label": "臺灣常用字(甲表)",
+      "total": 4808,
+      "covered": 4808,
+      "rate": 1.0,
+      "missing": 0
+    }
+  },
+  "tw_less_common": {
+    "seal": {
+      "label": "臺灣次常用字(乙表)",
+      "total": 6334,
+      "covered": 3440,
+      "rate": 0.5431007262393432,
+      "missing": 2894
+    },
+    "tsao": {
+      "label": "臺灣次常用字(乙表)",
+      "total": 6334,
+      "covered": 6114,
+      "rate": 0.9652668140195769,
+      "missing": 220
+    },
+    "union": {
+      "label": "臺灣次常用字(乙表)",
+      "total": 6334,
+      "covered": 6139,
+      "rate": 0.9692137669718977,
+      "missing": 195
+    }
+  },
+  "hk_common": {
+    "seal": {
+      "label": "香港常用字字形表",
+      "total": 4825,
+      "covered": 4746,
+      "rate": 0.9836269430051814,
+      "missing": 79
+    },
+    "tsao": {
+      "label": "香港常用字字形表",
+      "total": 4825,
+      "covered": 4802,
+      "rate": 0.9952331606217617,
+      "missing": 23
+    },
+    "union": {
+      "label": "香港常用字字形表",
+      "total": 4825,
+      "covered": 4808,
+      "rate": 0.9964766839378238,
+      "missing": 17
+    }
+  }
+}
